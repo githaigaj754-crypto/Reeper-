@@ -18,7 +18,8 @@ button.secondary{background:#23344b;color:var(--text);border:1px solid var(--lin
 .note{border-left:3px solid var(--accent);padding:10px 12px;background:#15243a;border-radius:8px;color:#c8d8eb;font-size:13px}
 .small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #appArea{min-height:90px}.welcome{font-size:18px;font-weight:650}
-main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;overflow-y:auto;overflow-wrap:anywhere;line-height:1.55}
+main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#eye{display:block;width:min(300px,80%);aspect-ratio:1;margin:0 auto 8px}
+#log{height:38vh;overflow-y:auto;overflow-wrap:anywhere;line-height:1.55}
 </style>
 </head>
 <body>
@@ -46,6 +47,8 @@ main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;
     <label for="apiKey">Engine API key (only if you set one)</label><input id="apiKey" type="password" autocomplete="off">
   </section>
   </div>
+
+  <canvas id="eye" aria-label="REEPER’s eye. Tap to stop the voice."></canvas>
 
   <section class="card" id="chatCard">
     <h2>Talk to REEPER</h2>
@@ -143,6 +146,20 @@ main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;
     $(id).onchange = () => { try { localStorage.setItem('reeper_'+id,$(id).value.trim()); } catch(e) {} };
   });
   const say = text => { const p=document.createElement('p'); p.style.whiteSpace='pre-wrap'; p.textContent=text; $('log').append(p); $('log').scrollTop=p.offsetTop-$('log').offsetTop; };
+  const eye = state => $('eye').setAttribute('class', state);
+  function speak(text) {
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const parts = text.replace(/[*#`_]/g,'').match(/[^.!?\n]{1,200}[.!?]?/g) || [];
+    parts.forEach((part,i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.onstart = () => eye('speaking');
+      u.onboundary = () => { $('eye').dataset.pulse = performance.now(); };
+      if(i===parts.length-1) u.onend = () => eye('');
+      u.onerror = () => eye('');
+      speechSynthesis.speak(u);
+    });
+  }
   async function send() {
     const text = $('ask').value.trim();
     if(!text || $('send').disabled) return;
@@ -156,6 +173,7 @@ main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;
       return r.json();
     };
     $('send').disabled = true; $('chatStatus').textContent = 'Thinking…';
+    eye('thinking'); window.speechSynthesis?.cancel(); window.speechSynthesis?.speak(new SpeechSynthesisUtterance(' '));
     try {
       const model = $('model').value.trim() || (await get('/v1/models')).data?.[0]?.id;
       if(!model) throw new Error('No model found. Enter a model name.');
@@ -166,13 +184,73 @@ main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;
       history.push(message, {role:'assistant',content:answer});
       say('You: '+text); say('REEPER: '+answer);
       $('ask').value=''; $('chatStatus').textContent='';
+      speak(answer);
     } catch(e) {
       $('chatStatus').textContent = e.name==='AbortError' ? 'No reply after 90 seconds. Check the engine’s terminal.'
         : e instanceof TypeError ? 'Can’t reach the engine. Check that it’s running and allows this website.' : e.message;
-    } finally { clearTimeout(timer); $('send').disabled=false; }
+    } finally { clearTimeout(timer); $('send').disabled=false; if($('eye').getAttribute('class')==='thinking') eye(''); }
   }
+  $('eye').onclick = () => { window.speechSynthesis?.cancel(); eye(''); };
   $('send').onclick = send;
   $('ask').onkeydown = e => { if(e.key==='Enter') send(); };
+})();
+</script>
+<script>
+(() => {
+  const c = document.getElementById('eye'), x = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const R = Math.random, T = Math.PI*2;
+  const fibres = Array.from({length:220},(_,i)=>({a:i/220*T+R()*.03, in:.11+R()*.05, out:.24+R()*.09, p:R()*T}));
+  const dots = Array.from({length:420},()=>{const y=R()*2-1,a=R()*T,r=Math.sqrt(1-y*y);return [r*Math.cos(a),y,r*Math.sin(a)];});
+  let t=0, level=0, last=0;
+  function draw(now) {
+    const state = c.getAttribute('class') || '', dt = Math.min((now-last)/1000||0,.05); last=now;
+    const speaking = state==='speaking', thinking = state==='thinking';
+    if(!still) t += dt*(thinking?3:1);
+    const word = Math.max(0,1-(now-(+c.dataset.pulse||-999))/220);
+    const want = speaking && !still ? .35+.25*Math.abs(Math.sin(now/90)*Math.sin(now/233))+word*.4 : 0;
+    level += (want-level)*.3;
+    const size = Math.round(c.clientWidth*(devicePixelRatio||1));
+    if(size && c.width!==size) c.width=c.height=size;
+    const w=c.width, m=w/2;
+    x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,w); x.translate(m,m); x.globalCompositeOperation='lighter';
+    const glow=(r,col)=>{const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,T);x.fill();};
+    glow(w*(.4+level*.1),'rgba(60,130,255,.35)');
+    x.save(); x.scale(.82,.82);
+    for(const [dx,dy,dz] of dots){
+      const cos=Math.cos(t*.25), sin=Math.sin(t*.25), X=dx*cos+dz*sin, Z=dz*cos-dx*sin, k=w*(.39+level*.05*Math.sin(dy*9+t*8));
+      x.fillStyle='rgba(130,200,255,'+(.15+(Z+1)*.3)+')';
+      const d=w*.003*(1.6+Z); x.fillRect(X*k,dy*k,d,d);
+    }
+    x.lineCap='round';
+    [[.44,.3,1.6],[.36,-.55,2.4],[.45,.8,.5]].forEach(([r,v,len],i)=>{
+      x.strokeStyle='rgba(105,168,255,'+(.7-i*.15)+')'; x.lineWidth=w*(i===1?.008:.004);
+      for(let n=0;n<2;n++){x.beginPath();x.arc(0,0,w*r,t*v+n*Math.PI,t*v+n*Math.PI+len);x.stroke();}
+    });
+    const pupil = 1 - level*.35 + (still?0:Math.sin(t*1.3)*.05);
+    x.lineWidth=w*.003;
+    for(const f of fibres){
+      const out=f.out+level*.07*Math.abs(Math.sin(f.a*5+t*9))+Math.sin(t*2+f.p)*.006;
+      x.strokeStyle='rgba('+(90+90*Math.sin(f.p)**2|0)+',185,255,.6)';
+      x.beginPath(); x.moveTo(Math.cos(f.a)*w*f.in*pupil,Math.sin(f.a)*w*f.in*pupil);
+      x.lineTo(Math.cos(f.a+.04*Math.sin(t+f.p))*w*out,Math.sin(f.a+.04*Math.sin(t+f.p))*w*out); x.stroke();
+    }
+    x.globalCompositeOperation='source-over'; x.fillStyle='#04101f';
+    x.beginPath(); x.arc(0,0,w*.095*pupil,0,T); x.fill();
+    x.globalCompositeOperation='lighter'; glow(w*(.07+level*.08),'rgba(220,240,255,.95)');
+    x.restore();
+    const line=(r,from,to,width,a)=>{x.strokeStyle='rgba(90,210,255,'+a+')';x.lineWidth=w*width;x.beginPath();x.arc(0,0,w*r,from,to);x.stroke();};
+    x.lineCap='butt';
+    for(let i=0;i<120;i++){const a=i/120*T+t*.05, long=i%10===0; x.strokeStyle='rgba(90,210,255,'+(long?.9:.35)+')'; x.lineWidth=w*.003;
+      x.beginPath(); x.moveTo(Math.cos(a)*w*.43,Math.sin(a)*w*.43); x.lineTo(Math.cos(a)*w*(long?.465:.447),Math.sin(a)*w*(long?.465:.447)); x.stroke();}
+    for(let i=0;i<36;i++){const a=i/36*T-t*.2, on=level>0 ? Math.abs(Math.sin(i*1.7+t*11))<level*1.2 : i%9<2; line(.395,a,a+T/36*.7,.016,on?.85:.14);}
+    for(let i=0;i<14;i++) line(.21,t*1.2-i*.07,t*1.2-i*.07+.07,.3,.11*(1-i/14));
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4; line(.485,a-.18,a+.18,.007,.9);}
+    x.fillStyle='rgba(90,210,255,.85)'; x.font=(w*.032)+'px ui-monospace,monospace'; x.textAlign='center';
+    x.fillText(thinking?'PROCESSING':speaking?'SPEAKING':'STANDBY',0,w*.335);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
