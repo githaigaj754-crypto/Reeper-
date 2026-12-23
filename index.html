@@ -2,353 +2,177 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d18">
-<meta name="description" content="REEPER — your personal AI assistant.">
-<title>REEPER — Personal AI</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>REEPER — Personal AI Assistant</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#080d18;--panel:#101827;--panel2:#131f30;--line:#253449;
-  --text:#f3f7fc;--muted:#91a1b6;--accent:#6ee7d2;--accent2:#62a9ff;
-  --danger:#ff8e9b;--success:#6ee7a8;--shadow:0 24px 80px rgba(0,0,0,.32);
-}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
-body{margin:0;min-height:100vh;color:var(--text);font:400 15px/1.6 "DM Sans",system-ui,sans-serif;
-  background:radial-gradient(ellipse at 50% -15%,rgba(61,116,166,.19),transparent 48%),var(--bg)}
-button,input{font:inherit}
-button{cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}
-.shell{width:min(100% - 36px,1060px);margin:0 auto;padding:28px 0 36px;min-height:100vh;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
-.brand-mark{width:38px;height:38px;border:1px solid rgba(110,231,210,.38);border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(110,231,210,.16),rgba(98,169,255,.08));color:var(--accent);font:800 17px Manrope,sans-serif;box-shadow:0 0 28px rgba(110,231,210,.08)}
-.brand-name{font:800 17px Manrope,sans-serif;letter-spacing:.19em}
-.brand-sub{display:block;color:var(--muted);font-size:10px;letter-spacing:.15em;text-transform:uppercase;margin-top:-3px}
-.top-actions{display:flex;align-items:center;gap:10px}
-.secure-tag{display:flex;align-items:center;gap:7px;color:#aab9ca;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(16,24,39,.55)}
-.secure-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 10px rgba(110,231,168,.65)}
-.ghost-btn,.btn{border-radius:11px;padding:11px 16px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text);font-weight:600;transition:.2s ease}
-.ghost-btn:hover,.btn:hover{border-color:#49617e;background:rgba(255,255,255,.06);transform:translateY(-1px)}
-.btn-primary{border-color:transparent;color:#07151b;background:linear-gradient(110deg,var(--accent),#9af0db);box-shadow:0 8px 24px rgba(110,231,210,.13)}
-.btn-primary:hover{background:linear-gradient(110deg,#8af2df,#b1f6e7);border-color:transparent}
-.hidden{display:none!important}
-.hero{display:grid;grid-template-columns:1fr .85fr;align-items:center;gap:34px;padding:65px 0 52px}
-.hero-copy{max-width:560px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px}
-.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}
-h1{font:700 clamp(34px,5.4vw,58px)/1.12 Manrope,sans-serif;letter-spacing:-.045em;margin:0 0 18px}
-h1 span{color:var(--accent)}
-.hero-copy p{color:var(--muted);font-size:16px;line-height:1.8;max-width:48ch;margin:0}
-.core-wrap{display:grid;place-items:center;position:relative;min-height:300px}
-.core-halo{position:absolute;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,210,.12),rgba(98,169,255,.04) 48%,transparent 70%);filter:blur(8px)}
-.core{width:246px;height:246px;position:relative;filter:drop-shadow(0 0 22px rgba(110,231,210,.16))}
-.core svg{width:100%;height:100%;overflow:visible}
-.ring{transform-origin:120px 120px;fill:none}
-.ring-a{stroke:rgba(110,231,210,.65);stroke-width:1.4;stroke-dasharray:2 8;animation:rotate 42s linear infinite}
-.ring-b{stroke:rgba(98,169,255,.72);stroke-width:1.2;stroke-dasharray:48 15 8 15;animation:rotate 25s linear infinite reverse}
-.ring-c{stroke:rgba(110,231,210,.48);stroke-width:4;stroke-dasharray:75 25 10 25;animation:rotate 16s linear infinite}
-.core-glow{transform-origin:120px 120px;animation:pulse 4s ease-in-out infinite}
-body.thinking .ring-a{animation-duration:8s}body.thinking .ring-b{animation-duration:5s}body.thinking .ring-c{animation-duration:3s}
-body.listening .core-glow{animation-duration:1.5s}
-@keyframes rotate{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.12);opacity:.72}}
-.state-row{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:-9px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.state-light{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
-body.awake{--accent:#6ee7a8}
-.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
-.panel{background:linear-gradient(155deg,rgba(20,32,49,.96),rgba(13,21,34,.96));border:1px solid var(--line);border-radius:18px;padding:25px;box-shadow:var(--shadow)}
-.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:7px}
-.panel h2{font:700 19px Manrope,sans-serif;margin:0;letter-spacing:-.02em}
-.panel-intro{color:var(--muted);font-size:13px;margin:4px 0 19px}
-.step-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8295ad;border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
-.field{margin:15px 0}
-label{display:block;font-size:12px;color:#c2cede;font-weight:600;margin:0 0 7px}
-.input-wrap{position:relative}
-input{width:100%;border:1px solid #2b3b50;border-radius:10px;background:#0b1422;color:var(--text);padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;min-width:0}
-input::placeholder{color:#65768c}
-input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(98,169,255,.12)}
-.input-wrap input{padding-right:76px}
-.input-action{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent2);font-size:11px;font-weight:700;padding:6px}
-.input-action:hover{color:var(--text)}
-.button-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.button-row .btn{flex:1;min-width:130px}
-.notice{border:1px solid rgba(98,169,255,.2);background:rgba(98,169,255,.07);color:#a9bdd5;border-radius:10px;padding:11px 12px;font-size:11px;line-height:1.6;margin:15px 0 0}
-.notice strong{color:#d5e6f8}
-.status{min-height:21px;margin:13px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.status.good{color:var(--success)}.status.bad{color:var(--danger)}
-.account-box{border:1px solid var(--line);border-radius:12px;background:rgba(7,14,25,.55);padding:16px;margin:18px 0}
-.account-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
-.account-email{font-weight:600;overflow-wrap:anywhere;margin-top:3px}
-.account-state{display:inline-flex;align-items:center;gap:7px;color:var(--success);font-size:11px;margin-top:10px}
-.account-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.auth-actions{display:flex;gap:10px;margin-top:20px}
-.auth-actions .btn{flex:1}
-.footer{margin-top:auto;padding-top:30px;display:flex;justify-content:space-between;gap:15px;color:#687b92;font-size:11px}
-.footer span:last-child{text-align:right}
-@media(max-width:720px){
- .shell{width:min(100% - 30px,520px);padding-top:19px}
- .hero{grid-template-columns:1fr;gap:4px;padding:42px 0 30px;text-align:center}
- .hero-copy{margin:auto}.eyebrow{justify-content:center}
- h1{font-size:clamp(34px,9vw,48px)}
- .hero-copy p{font-size:14px;margin:auto}
- .core-wrap{min-height:220px;order:-1}
- .core{width:205px;height:205px}
- .state-row{margin-top:-4px}
- .content-grid{grid-template-columns:1fr}
- .panel{padding:21px}
- .footer{font-size:10px}
-}
-@media(max-width:380px){
- .shell{width:calc(100% - 22px)}
- .brand-name{font-size:15px}
- .secure-tag{font-size:10px;padding:7px 9px}
- .panel{padding:17px}
- .auth-actions,.button-row{gap:8px}
- .auth-actions .btn,.button-row .btn{padding:11px 9px;font-size:13px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--text:#edf3fb;--muted:#9aabc0;--accent:#69a8ff;--good:#62d6a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172943 0,#0b1220 48%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}.brand{font-size:24px;font-weight:800;letter-spacing:.12em}.tag{color:var(--muted);font-size:12px}
+.card{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 16px 40px #0003}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:8px 0 12px}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted);line-height:1.55}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1422;color:var(--text);font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#071322;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#23344b;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.status.good{color:var(--good)}.hidden{display:none!important}
+.note{border-left:3px solid var(--accent);padding:10px 12px;background:#15243a;border-radius:8px;color:#c8d8eb;font-size:13px}
+.small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#appArea{min-height:90px}.welcome{font-size:18px;font-weight:650}
+main{padding-left:8px;padding-right:8px}#chatCard{padding:14px}#log{height:55vh;overflow-y:auto;overflow-wrap:anywhere;line-height:1.55}
 </style>
 </head>
 <body>
-<div class="shell">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="REEPER home">
-      <span class="brand-mark">R</span>
-      <span><span class="brand-name">REEPER</span><span class="brand-sub">Personal intelligence</span></span>
-    </a>
-    <div class="top-actions">
-      <span class="secure-tag"><i class="secure-dot"></i> Secure connection</span>
-      <button id="settingsBtn" class="ghost-btn hidden" type="button">Setup</button>
-    </div>
-  </header>
+<main>
+  <div class="top">
+    <div><div class="brand">REEPER</div><div class="tag">PERSONAL AI ASSISTANT</div></div>
+    <button class="secondary" id="settingsBtn" aria-label="Settings" aria-expanded="false">⋮</button>
+  </div>
 
-  <section class="hero" aria-labelledby="headline">
-    <div class="hero-copy">
-      <div class="eyebrow">Your assistant. Your space.</div>
-      <h1>Intelligence that <span>moves with you.</span></h1>
-      <p>Meet REEPER — a personal AI experience designed to help you think, create and get things done. Sign in to access your account.</p>
-    </div>
-    <div>
-      <div class="core-wrap" aria-hidden="true">
-        <div class="core-halo"></div>
-        <div class="core">
-          <svg viewBox="0 0 240 240">
-            <defs><radialGradient id="coreFill"><stop offset="0" stop-color="#eafffb"/><stop offset=".2" stop-color="#6ee7d2"/><stop offset=".65" stop-color="#62a9ff" stop-opacity=".25"/><stop offset="1" stop-color="#62a9ff" stop-opacity="0"/></radialGradient></defs>
-            <circle class="ring ring-a" cx="120" cy="120" r="111"/>
-            <circle class="ring ring-b" cx="120" cy="120" r="91"/>
-            <circle class="ring ring-c" cx="120" cy="120" r="70"/>
-            <circle cx="120" cy="120" r="53" fill="none" stroke="rgba(110,231,210,.22)" stroke-width="1"/>
-            <circle class="core-glow" cx="120" cy="120" r="45" fill="url(#coreFill)"/>
-            <circle cx="120" cy="120" r="8" fill="#eafffb"/>
-          </svg>
-        </div>
-      </div>
-      <div class="state-row"><i class="state-light"></i><span id="state" role="status">Dormant</span></div>
-    </div>
+  <div id="settings" class="hidden">
+  <section class="card" id="setupCard">
+    <h2>Connect REEPER to Supabase</h2>
+    <p class="small">Enter the Project URL and publishable key from your REEPER Supabase project. The publishable/anon key is intended for client use with Row Level Security enabled. Never enter a service-role or secret key here.</p>
+    <label for="projectUrl">Supabase Project URL</label>
+    <input id="projectUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url">
+    <label for="publishableKey">Publishable key (or legacy anon key)</label>
+    <input id="publishableKey" type="password" placeholder="Paste the publishable key" autocomplete="off">
+    <div class="actions"><button id="saveConfig">Save connection</button><button class="secondary" id="showKey">Show key</button></div>
+    <div class="status" id="setupStatus" role="status"></div>
+  </section>
+  <section class="card">
+    <h2>Engine connection</h2>
+    <label for="engine">Engine address</label><input id="engine" type="url" value="http://127.0.0.1:8000">
+    <label for="model">Model name (leave empty to detect)</label><input id="model">
+    <label for="apiKey">Engine API key (only if you set one)</label><input id="apiKey" type="password" autocomplete="off">
+  </section>
+  </div>
+
+  <section class="card" id="chatCard">
+    <h2>Talk to REEPER</h2>
+    <div id="log" aria-live="polite"></div>
+    <label for="ask">Your message</label><input id="ask" placeholder="Ask anything" autocomplete="off">
+    <div class="actions"><button id="send">Send</button></div>
+    <div class="status" id="chatStatus" role="status"></div>
   </section>
 
-  <main class="content-grid">
-    <section id="setupCard" class="panel">
-      <div class="panel-head"><h2>Connect your workspace</h2><span class="step-label">01 / Setup</span></div>
-      <p class="panel-intro">Link REEPER to your Supabase project to enable account access.</p>
-      <div class="field">
-        <label for="projectUrl">Supabase project URL</label>
-        <input id="projectUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="url" spellcheck="false">
-      </div>
-      <div class="field">
-        <label for="publishableKey">Publishable key</label>
-        <div class="input-wrap">
-          <input id="publishableKey" type="password" placeholder="Paste your publishable key" autocomplete="off" spellcheck="false">
-          <button class="input-action" id="showKey" type="button" aria-pressed="false">Show key</button>
-        </div>
-      </div>
-      <div class="button-row">
-        <button class="btn btn-primary" id="saveConfig" type="button">Save connection</button>
-      </div>
-      <div class="notice"><strong>Security note:</strong> Use only your Supabase publishable (anon) key. Never place a service-role key or secret key in a browser application.</div>
-      <div class="status" id="setupStatus" role="status" aria-live="polite"></div>
-    </section>
+  <section class="card">
+    <div class="tag">REEPER 2.0 · FOUNDATION</div>
+    <h1>Your assistant.<br>Built around you.</h1>
+    <p>This is the first REEPER interface. Account access is being connected before we add AI chat, voice, image understanding and browsing.</p>
+    <div class="note">Wake phrase planned: <strong>Hey REEPER</strong> · Always-listening mode will require a native Android app and explicit microphone permission.</div>
+  </section>
 
-    <section id="authCard" class="panel hidden">
-      <div class="panel-head"><h2>Your account</h2><span class="step-label">02 / Access</span></div>
-      <p class="panel-intro">Sign in securely or create your REEPER account.</p>
-      <div id="fields">
-        <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
-        </div>
-        <div class="field">
-          <label for="password">Password</label>
-          <div class="input-wrap">
-            <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
-            <button class="input-action" id="showPassword" type="button" aria-pressed="false">Show</button>
-          </div>
-        </div>
-      </div>
-      <div id="appArea"></div>
-      <div class="auth-actions">
-        <button class="btn btn-primary" id="signIn" type="button">Sign in</button>
-        <button class="btn" id="signUp" type="button">Create account</button>
-        <button class="btn hidden" id="signOut" type="button">Sign out</button>
-      </div>
-      <div class="status" id="authStatus" role="status" aria-live="polite"></div>
-    </section>
-  </main>
 
-  <footer class="footer">
-    <span>REEPER · Personal AI</span>
-    <span>Early access · Chat and voice are not connected yet</span>
-  </footer>
-</div>
+  <section class="card hidden" id="authCard">
+    <div class="row"><h2>REEPER account</h2><span class="small" id="connectionLabel">Connected</span></div>
+    <label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <label for="password">Password</label><input id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+    <div class="actions">
+      <button id="signIn">Sign in</button>
+      <button class="secondary" id="signUp">Create account</button>
+      <button class="secondary" id="signOut" class="hidden">Sign out</button>
+    </div>
+    <div class="status" id="authStatus" role="status"></div>
+    <div id="appArea"></div>
+  </section>
+  <p class="small">Early development build. Do not use this page for sensitive information. More security controls and the AI backend will be added before wider use.</p>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
-  'use strict';
   const $ = id => document.getElementById(id);
-  let client = null, signedIn = false, authSubscription = null;
-
-  const mood = (name, label) => {
-    document.body.classList.remove('awake','thinking','listening');
-    if (name) document.body.classList.add(name);
-    $('state').textContent = label;
-  };
-  const rest = () => signedIn ? mood('awake','Awake') : mood('','Dormant');
-  const status = (id, msg, kind='') => {
-    const el = $(id);
-    el.textContent = msg;
-    el.className = 'status' + (kind ? ' ' + kind : '');
-  };
-  const setBusy = busy => ['saveConfig','signIn','signUp','signOut'].forEach(id => {
-    if ($(id)) $(id).disabled = busy;
-  });
-
-  function setConnected(connected) {
-    $('authCard').classList.toggle('hidden', !connected);
-    $('setupCard').classList.toggle('hidden', connected);
-    $('settingsBtn').classList.toggle('hidden', !client);
-    $('settingsBtn').textContent = connected ? 'Setup' : 'Back';
+  let client = null;
+  const status = (id, msg, good=false) => { $(id).textContent=msg; $(id).className='status'+(good?' good':''); };
+  function setConnected(on) {
+    $('authCard').classList.toggle('hidden',!on);
   }
-
-  function showSession(session) {
-    signedIn = !!session;
-    $('fields').classList.toggle('hidden', signedIn);
-    $('signIn').classList.toggle('hidden', signedIn);
-    $('signUp').classList.toggle('hidden', signedIn);
-    $('signOut').classList.toggle('hidden', !signedIn);
-    $('appArea').innerHTML = signedIn
-      ? '<div class="account-box"><div class="account-label">Signed in account</div><div class="account-email"></div><div class="account-state">Authenticated</div></div>'
-      : '';
-    if (signedIn) $('appArea').querySelector('.account-email').textContent = session.user.email || 'Account connected';
-    rest();
-  }
-
-  function init(url, key) {
-    if (!window.supabase?.createClient) throw new Error('Supabase could not load. Check your internet connection and reload.');
-    if (authSubscription) authSubscription.unsubscribe();
-    client = window.supabase.createClient(url, key);
+  function init(url,key) {
+    if (!window.supabase?.createClient) throw new Error('Could not load the Supabase library. Check your internet connection and reload.');
+    client = window.supabase.createClient(url,key);
     setConnected(true);
-    client.auth.getSession().then(({data,error}) => {
-      if (error) status('authStatus', error.message, 'bad');
-      showSession(data?.session || null);
-    }).catch(error => status('authStatus', error.message || 'Could not restore your session.', 'bad'));
-    const { data } = client.auth.onAuthStateChange((_event, session) => showSession(session));
-    authSubscription = data.subscription;
+    status('setupStatus','Supabase connection settings saved on this device.',true);
+    client.auth.getSession().then(({data})=>showSession(data.session));
+    client.auth.onAuthStateChange((_event,session)=>showSession(session));
   }
-
-  async function run(label, task) {
-    mood('thinking', label);
-    setBusy(true);
-    try { await task(); }
-    catch (error) { status('authStatus', error.message || 'Something went wrong. Please try again.', 'bad'); }
-    finally { setBusy(false); rest(); }
+  function showSession(session) {
+    $('signIn').classList.toggle('hidden',!!session);
+    $('signUp').classList.toggle('hidden',!!session);
+    $('signOut').classList.toggle('hidden',!session);
+    $('appArea').innerHTML = session
+      ? '<p class="welcome">You are signed in to REEPER.</p><p class="small">Account: '+escapeHtml(session.user.email||'')+'</p><p class="small">The AI assistant features will be connected in the next development stage.</p>'
+      : '<p class="small">Sign in or create your REEPER account to continue.</p>';
   }
-
-  $('saveConfig').addEventListener('click', () => {
-    const url = $('projectUrl').value.trim().replace(/\/+$/, '');
-    const key = $('publishableKey').value.trim();
-    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))
-      return status('setupStatus', 'Check the project URL. It should look like https://your-project.supabase.co', 'bad');
-    if (!key) return status('setupStatus', 'Paste your publishable key first.', 'bad');
-    if (key.startsWith('sb_secret_') || key.startsWith('service_role'))
-      return status('setupStatus', 'This looks like a secret or service-role key. Use the publishable key instead.', 'bad');
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  $('saveConfig').addEventListener('click',()=>{
+    const url=$('projectUrl').value.trim(), key=$('publishableKey').value.trim();
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)){status('setupStatus','Check the Project URL. It should look like https://your-project.supabase.co');return;}
+    if(!key){status('setupStatus','Paste your publishable key first.');return;}
     try {
-      localStorage.setItem('reeper_supabase_url', url);
-      localStorage.setItem('reeper_supabase_key', key);
-      init(url, key);
-      status('setupStatus', 'Connection settings saved on this device.', 'good');
-    } catch (error) {
-      status('setupStatus', error.message || 'Could not save settings.', 'bad');
-    }
+      localStorage.setItem('reeper_supabase_url',url);
+      localStorage.setItem('reeper_supabase_key',key);
+      init(url,key);
+    } catch(e){status('setupStatus',e.message||'Could not save settings.');}
   });
-
-  $('showKey').addEventListener('click', () => {
-    const reveal = $('publishableKey').type === 'password';
-    $('publishableKey').type = reveal ? 'text' : 'password';
-    $('showKey').textContent = reveal ? 'Hide key' : 'Show key';
-    $('showKey').setAttribute('aria-pressed', String(reveal));
+  $('showKey').addEventListener('click',()=>{$('publishableKey').type=$('publishableKey').type==='password'?'text':'password';});
+  $('settingsBtn').addEventListener('click',()=>{const closed=$('settings').classList.toggle('hidden');$('settingsBtn').setAttribute('aria-expanded',String(!closed));});
+  $('signIn').addEventListener('click',async()=>{
+    if(!client)return;const email=$('email').value.trim(),password=$('password').value;
+    if(!email||!password){status('authStatus','Enter your email and password.');return;}
+    status('authStatus','Signing in…');
+    const {error}=await client.auth.signInWithPassword({email,password});
+    status('authStatus',error?error.message:'Signed in successfully.',!error);
   });
-  $('showPassword').addEventListener('click', () => {
-    const reveal = $('password').type === 'password';
-    $('password').type = reveal ? 'text' : 'password';
-    $('showPassword').textContent = reveal ? 'Hide' : 'Show';
-    $('showPassword').setAttribute('aria-pressed', String(reveal));
+  $('signUp').addEventListener('click',async()=>{
+    if(!client)return;const email=$('email').value.trim(),password=$('password').value;
+    if(!email||password.length<8){status('authStatus','Enter an email and a password of at least 8 characters.');return;}
+    status('authStatus','Creating account…');
+    const {data,error}=await client.auth.signUp({email,password});
+    status('authStatus',error?error.message:(data.session?'Account created and signed in.':'Account created. Check your email to confirm the address.'),!error);
   });
-
-  $('settingsBtn').addEventListener('click', () => {
-    const showingSetup = $('setupCard').classList.contains('hidden');
-    setConnected(!showingSetup);
+  $('signOut').addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut();status('authStatus',error?error.message:'Signed out.',!error);}});
+  const url=localStorage.getItem('reeper_supabase_url'),key=localStorage.getItem('reeper_supabase_key');
+  if(url&&key){$('projectUrl').value=url;$('publishableKey').value=key;try{init(url,key);}catch(e){status('setupStatus',e.message);}}
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const history = [{role:'system',content:'You are REEPER, a helpful personal assistant.'}];
+  ['engine','model','apiKey'].forEach(id => {
+    try { $(id).value = localStorage.getItem('reeper_'+id) || $(id).value; } catch(e) {}
+    $(id).onchange = () => { try { localStorage.setItem('reeper_'+id,$(id).value.trim()); } catch(e) {} };
   });
-
-  $('signIn').addEventListener('click', () => {
-    const email = $('email').value.trim(), password = $('password').value;
-    if (!client) return;
-    if (!email || !password) return status('authStatus', 'Enter your email address and password.', 'bad');
-    run('Verifying account', async () => {
-      const {error} = await client.auth.signInWithPassword({email,password});
-      status('authStatus', error ? error.message : 'You are signed in.', error ? 'bad' : 'good');
-    });
-  });
-
-  $('signUp').addEventListener('click', () => {
-    const email = $('email').value.trim(), password = $('password').value;
-    if (!client) return;
-    if (!email || password.length < 8)
-      return status('authStatus', 'Enter a valid email and a password of at least 8 characters.', 'bad');
-    run('Creating your account', async () => {
-      const {data,error} = await client.auth.signUp({email,password});
-      status('authStatus', error ? error.message : data.session ? 'Your account has been created.' : 'Account created. Check your email to confirm it.', error ? 'bad' : 'good');
-    });
-  });
-
-  $('signOut').addEventListener('click', () => run('Signing out', async () => {
-    const {error} = await client.auth.signOut();
-    status('authStatus', error ? error.message : 'You have signed out.', error ? 'bad' : 'good');
-  }));
-
-  $('password').addEventListener('keydown', event => {
-    if (event.key === 'Enter') $('signIn').click();
-  });
-  ['email','password'].forEach(id => {
-    $(id).addEventListener('focus', () => mood('listening','Ready'));
-    $(id).addEventListener('blur', () => { if (!document.body.classList.contains('thinking')) rest(); });
-  });
-
-  try {
-    const url = localStorage.getItem('reeper_supabase_url');
-    const key = localStorage.getItem('reeper_supabase_key');
-    if (url && key) {
-      $('projectUrl').value = url;
-      $('publishableKey').value = key;
-      init(url, key);
-    }
-  } catch (error) {
-    status('setupStatus', 'This browser is blocking local storage. Enable site storage to save your connection.', 'bad');
+  const say = text => { const p=document.createElement('p'); p.style.whiteSpace='pre-wrap'; p.textContent=text; $('log').append(p); $('log').scrollTop=p.offsetTop-$('log').offsetTop; };
+  async function send() {
+    const text = $('ask').value.trim();
+    if(!text || $('send').disabled) return;
+    const base = $('engine').value.trim().replace(/\/+$/,'');
+    const headers = {'Content-Type':'application/json'};
+    if($('apiKey').value) headers.Authorization = 'Bearer '+$('apiKey').value.trim();
+    const stop = new AbortController(), timer = setTimeout(()=>stop.abort(), 90000);
+    const get = async (path, options={}) => {
+      const r = await fetch(base+path, {...options, headers, signal:stop.signal});
+      if(!r.ok) throw new Error('Engine error '+r.status+': '+(await r.text()).slice(0,200));
+      return r.json();
+    };
+    $('send').disabled = true; $('chatStatus').textContent = 'Thinking…';
+    try {
+      const model = $('model').value.trim() || (await get('/v1/models')).data?.[0]?.id;
+      if(!model) throw new Error('No model found. Enter a model name.');
+      const message = {role:'user',content:text};
+      const data = await get('/v1/chat/completions', {method:'POST', body:JSON.stringify({model, messages:[...history,message]})});
+      const answer = data.choices?.[0]?.message?.content;
+      if(!answer) throw new Error('The engine sent an empty reply.');
+      history.push(message, {role:'assistant',content:answer});
+      say('You: '+text); say('REEPER: '+answer);
+      $('ask').value=''; $('chatStatus').textContent='';
+    } catch(e) {
+      $('chatStatus').textContent = e.name==='AbortError' ? 'No reply after 90 seconds. Check the engine’s terminal.'
+        : e instanceof TypeError ? 'Can’t reach the engine. Check that it’s running and allows this website.' : e.message;
+    } finally { clearTimeout(timer); $('send').disabled=false; }
   }
+  $('send').onclick = send;
+  $('ask').onkeydown = e => { if(e.key==='Enter') send(); };
 })();
 </script>
 </body>
